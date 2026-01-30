@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界一わかりやすいGoogle広告研修 | Interactive Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #fdfaf6; /* Warm neutral background */
+            color: #4b5563;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            transition: all 0.3s ease;
+        }
+        .active-tab {
+            border-bottom: 3px solid #f59e0b;
+            color: #1f2937;
+            font-weight: 700;
+        }
+        .inactive-tab {
+            color: #9ca3af;
+        }
+        /* Custom Scrollbar for internal containers */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d1d5db; 
+            border-radius: 4px;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Accents. Background #fdfaf6 (Off-white), Primary Text #4b5563 (Gray-700), Accent #f59e0b (Amber/Gold for "Harvest"), Secondary #3b82f6 (Blue for "Tech/Google"), Success #10b981 (Green for "Growth"). -->
+    <!-- Application Structure Plan: 
+         1. Hero Section: Sets the friendly tone and goal.
+         2. "Old vs New" Interactive Module: Users click to "Distribute Flyers" vs "Get Clicks" to physically see the cost difference.
+         3. "The 4 Pillars" Grid: Overview of the 4 ad types.
+         4. "Deep Dive" Tabbed Interface: Detailed interactive explanations for Listing, P-MAX, and Demand Gen using the script's metaphors (Solution, All-in-One, Sowing).
+         5. "The Farm Strategy" Simulation: A Chart.js visualization controlled by a slider. Users balance "Harvesting" vs "Sowing" budgets to see the impact on "Current Sales" vs "Future Growth". This brings the script's core analogy to life.
+         6. Summary Checklist: Actionable takeaways.
+         This linear, story-driven structure guides the beginner from "Why?" to "How?" to "Strategy".
+    -->
+    <!-- Visualization & Content Choices:
+         - Cost Comparison: Simple JS counters/progress bars to visualize "Waste" in old ads vs "Efficiency" in Google Ads.
+         - The 4 Types: Card grid layout. Simple and informative.
+         - Strategy Simulation: Chart.js Line Chart. Goal: "Compare" & "Change". Users move a slider to change the mix of P-MAX (Harvest) and Demand Gen (Sowing). The chart updates to show short-term revenue vs long-term brand health. Justification: The script emphasizes this balance; a dynamic chart proves why "Sowing" is necessary better than text can.
+         - NO SVG/Mermaid: All icons are FontAwesome (via CDN) or Unicode. Charts are Canvas.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-gray-800"><i class="fa-brands fa-google text-blue-500 mr-2"></i>広告入門</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="scrollToSection('hero')" class="text-gray-600 hover:text-blue-500 font-medium">TOP</button>
+                    <button onclick="scrollToSection('comparison')" class="text-gray-600 hover:text-blue-500 font-medium">仕組みの違い</button>
+                    <button onclick="scrollToSection('types')" class="text-gray-600 hover:text-blue-500 font-medium">4つの種類</button>
+                    <button onclick="scrollToSection('strategy')" class="text-gray-600 hover:text-blue-500 font-medium">収穫と種まき</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section id="hero" class="bg-gradient-to-br from-blue-50 to-amber-50 py-20">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <span class="inline-block py-1 px-3 rounded-full bg-blue-100 text-blue-800 text-sm font-semibold mb-4">難しい用語ゼロ！</span>
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6 leading-tight">
+                世界一わかりやすい<br><span class="text-blue-600">Google広告</span>入門
+            </h1>
+            <p class="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+                Web広告のカタカナ語で頭が痛くなっていませんか？<br>
+                このページを見終わる頃には、「Google広告って、要するにこういうことでしょ？」と<br>
+                自信を持って説明できるようになります。
+            </p>
+            <button onclick="scrollToSection('comparison')" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full shadow-lg hover:bg-blue-700 transition transform hover:scale-105">
+                研修をスタートする <i class="fa-solid fa-arrow-down ml-2"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- 2. The "Why" - Comparison Module -->
+    <section id="comparison" class="py-16 bg-white">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="mb-12 text-center">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">従来の広告 vs Google広告</h2>
+                <p class="text-gray-600">なぜ今、「攻め」の営業が必要なのか？その決定的な違いは「お金のかかり方」にあります。</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Traditional Ad Simulation -->
+                <div class="bg-gray-50 rounded-2xl p-8 border border-gray-200 shadow-sm">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2 text-gray-400"><i class="fa-regular fa-newspaper"></i></div>
+                        <h3 class="text-xl font-bold text-gray-700">従来の広告（チラシ・看板）</h3>
+                        <p class="text-sm text-gray-500 mt-2">配るだけでお金がかかる「バラマキ型」</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-sm font-medium">
+                            <span>配布数: <span id="flyer-count">0</span>枚</span>
+                            <span>コスト: ¥<span id="flyer-cost">0</span></span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="flyer-bar" class="bg-gray-400 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="p-4 bg-white rounded border border-gray-200 text-sm text-gray-600 min-h-[80px]" id="flyer-result">
+                            ボタンを押してチラシを配ってみましょう。
+                        </div>
+                        <button onclick="distributeFlyers()" class="w-full py-2 bg-gray-600 text-white rounded hover:bg-gray-700 transition">
+                            チラシを1,000枚配る (¥10,000)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Google Ad Simulation -->
+                <div class="bg-blue-50 rounded-2xl p-8 border border-blue-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-yellow-400 text-xs font-bold px-3 py-1 rounded-bl-lg text-yellow-900">おすすめ</div>
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-2 text-blue-600"><i class="fa-solid fa-computer-mouse"></i></div>
+                        <h3 class="text-xl font-bold text-gray-700">Google広告</h3>
+                        <p class="text-sm text-gray-500 mt-2">クリックされた時だけ払う「成果報酬に近い型」</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between text-sm font-medium">
+                            <span>表示回数: <span id="google-imp">0</span>回</span>
+                            <span>コスト: ¥<span id="google-cost">0</span></span>
+                        </div>
+                        <div class="w-full bg-blue-200 rounded-full h-2.5">
+                            <div id="google-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <div class="p-4 bg-white rounded border border-blue-100 text-sm text-gray-600 min-h-[80px]" id="google-result">
+                            広告が表示されても、クリックされるまでは¥0です。
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="showAd()" class="py-2 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition">
+                                表示させる (¥0)
+                            </button>
+                            <button onclick="clickAd()" class="py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">
+                                クリック発生 (¥100)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 text-center bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                <p class="font-bold text-amber-800"><i class="fa-solid fa-lightbulb mr-2"></i>ポイント</p>
+                <p class="text-amber-900">興味がない人（クリックしない人）にはお金を使わない。これがGoogle広告の最大のメリットです！</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. The 4 Types -->
+    <section id="types" class="py-16 bg-gray-50">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Google広告の「4つの主要メンバー」</h2>
+                <p class="text-gray-600">全部覚える必要はありません。まずはこの4人のキャラクターを知りましょう。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div onclick="selectType(1)" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 cursor-pointer card-hover hover:border-blue-400 group">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 text-xl mb-4 group-hover:bg-blue-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">1. 検索 (リスティング)</h3>
+                    <p class="text-sm text-gray-500">悩み解決のプロ。「今すぐ客」を捕まえます。</p>
+                </div>
+                
+                <!-- Card 2 -->
+                <div onclick="selectType(2)" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 cursor-pointer card-hover hover:border-green-400 group">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center text-green-600 text-xl mb-4 group-hover:bg-green-600 group-hover:text-white transition">
+                        <i class="fa-regular fa-image"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">2. 画像 (ディスプレイ)</h3>
+                    <p class="text-sm text-gray-500">デジタルの看板。色々なサイトに表示されます。</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div onclick="selectType(3)" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 cursor-pointer card-hover hover:border-red-400 group">
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-red-600 text-xl mb-4 group-hover:bg-red-600 group-hover:text-white transition">
+                        <i class="fa-brands fa-youtube"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">3. 動画 (YouTube)</h3>
+                    <p class="text-sm text-gray-500">テレビCMの進化版。視覚と聴覚に訴えます。</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div onclick="selectType(4)" class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 cursor-pointer card-hover hover:border-purple-400 group">
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 text-xl mb-4 group-hover:bg-purple-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">4. AI (P-MAX)</h3>
+                    <p class="text-sm text-gray-500">全部おまかせの天才。今もっとも熱い「全部入り」パック。</p>
+                </div>
+            </div>
+
+            <!-- Detail View (Dynamic) -->
+            <div id="type-detail-container" class="mt-10 bg-white rounded-2xl p-8 shadow-lg border-t-4 border-blue-500 hidden fade-in">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <span id="detail-tag" class="text-xs font-bold px-2 py-1 rounded bg-blue-100 text-blue-800 uppercase tracking-wide">基本</span>
+                        <h3 id="detail-title" class="text-2xl font-bold text-gray-900 mt-2 mb-4">リスティング広告</h3>
+                        <p id="detail-desc" class="text-gray-600 mb-6 text-lg leading-relaxed">
+                            例えるなら「悩みへの回答」です。検索する人は今まさに困っています。
+                        </p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <h4 class="font-bold text-sm text-gray-700 mb-2">得意技：<span id="detail-skill">今すぐ客の収穫</span></h4>
+                            <p id="detail-metaphor" class="text-sm text-gray-600 italic">「トイレ 水漏れ 修理」と検索した人に「すぐ行きます！」と手を挙げるようなもの。</p>
+                        </div>
+                    </div>
+                    <div class="bg-gray-100 rounded-xl h-64 flex items-center justify-center relative overflow-hidden" id="detail-visual">
+                        <!-- Content injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Strategy Simulation (The Farm) -->
+    <section id="strategy" class="py-16 bg-gradient-to-t from-amber-50 to-white">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">「収穫」と「種まき」の戦略</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">
+                    P-MAX（収穫）とデマンドジェネレーション（種まき）。<br>
+                    どちらを使えばいいのか？それは「農作業」と同じでバランスが重要です。
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Controls -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                    <h3 class="font-bold text-lg mb-6">予算配分シミュレーター</h3>
+                    
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">予算の使い道</label>
+                        <input type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600" id="budgetSlider" oninput="updateChart()">
+                        <div class="flex justify-between text-xs mt-2 font-bold">
+                            <span class="text-green-600">種まき重視<br>(デマンドジェネレーション)</span>
+                            <span class="text-amber-600 text-right">収穫重視<br>(P-MAX / リスティング)</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-3 bg-amber-50 rounded-lg border border-amber-100">
+                            <h4 class="font-bold text-amber-800 text-sm mb-1"><i class="fa-solid fa-wheat-awn mr-1"></i> 収穫 (P-MAX)</h4>
+                            <p class="text-xs text-amber-900">今すぐ欲しい人に売る。短期間で売上が上がるが、やりすぎると枯渇する。</p>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-lg border border-green-100">
+                            <h4 class="font-bold text-green-800 text-sm mb-1"><i class="fa-solid fa-seedling mr-1"></i> 種まき (デマンド)</h4>
+                            <p class="text-xs text-green-900">未来のお客様を作る。すぐには売れないが、将来の売上を支える。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-lg border border-gray-100 flex flex-col justify-center">
+                    <h3 class="text-center font-bold text-gray-500 mb-2">6ヶ月後の予測推移</h3>
+                    <!-- Required styled chart container -->
+                    <div class="chart-container">
+                        <canvas id="strategyChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <p id="chart-feedback" class="font-bold text-lg text-gray-800">バランスが良い状態です。</p>
+                        <p class="text-sm text-gray-500">収穫しつつ、次の種もまいています。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Summary -->
+    <section class="py-16 bg-white">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="bg-gray-800 text-white rounded-3xl p-10 md:p-14 text-center shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-amber-500"></div>
+                <h2 class="text-3xl font-bold mb-8">明日から使える！<br>人に説明するための3つのポイント</h2>
+                
+                <div class="grid md:grid-cols-3 gap-8 text-left">
+                    <div class="bg-gray-700 p-6 rounded-xl">
+                        <div class="text-blue-400 text-2xl mb-3 font-bold">01</div>
+                        <p class="font-medium leading-relaxed">バラマキではなく、興味ある人がクリックした時だけ払う<span class="text-blue-300 font-bold">「成果報酬に近い広告」</span>。</p>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl">
+                        <div class="text-amber-400 text-2xl mb-3 font-bold">02</div>
+                        <p class="font-medium leading-relaxed">AI全部入りパックの<span class="text-amber-300 font-bold">「P-MAX」</span>で、今すぐ客を<span class="text-amber-300 font-bold">「収穫」</span>する。</p>
+                    </div>
+                    <div class="bg-gray-700 p-6 rounded-xl">
+                        <div class="text-green-400 text-2xl mb-3 font-bold">03</div>
+                        <p class="font-medium leading-relaxed">Google版インスタの<span class="text-green-300 font-bold">「デマンド」</span>で、未来のために<span class="text-green-300 font-bold">「種まき」</span>をする。</p>
+                    </div>
+                </div>
+
+                <div class="mt-12">
+                    <p class="mb-6 text-gray-300">まずは難しく考えず、「P-MAX（収穫）」から始めてみましょう！</p>
+                    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="bg-white text-gray-900 font-bold py-3 px-8 rounded-full hover:bg-gray-200 transition">
+                        最初から復習する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 py-8 text-center text-gray-500 text-sm">
+        <p>© 2026 Interactive Marketing Training | Based on "World's Easiest Google Ads Training"</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Navigation Logic ---
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // --- 1. Comparison Logic ---
+        let flyerCount = 0;
+        let flyerCost = 0;
+        let googleImp = 0;
+        let googleCost = 0;
+
+        function distributeFlyers() {
+            flyerCount += 1000;
+            flyerCost += 10000; // 10 yen per flyer
+            document.getElementById('flyer-count').innerText = flyerCount.toLocaleString();
+            document.getElementById('flyer-cost').innerText = flyerCost.toLocaleString();
+            
+            // Visual Update
+            const barWidth = Math.min((flyerCost / 50000) * 100, 100);
+            document.getElementById('flyer-bar').style.width = barWidth + '%';
+
+            // Result Text
+            const responses = Math.floor(flyerCount * 0.001); // 0.1% response rate
+            document.getElementById('flyer-result').innerHTML = `
+                <span class="text-red-600 font-bold">コスト発生！</span><br>
+                ${flyerCount.toLocaleString()}枚配りました。<br>
+                反応: 約${responses}件 (興味ない人のゴミ箱にも行きました...)
+            `;
+        }
+
+        function showAd() {
+            googleImp += 1000;
+            document.getElementById('google-imp').innerText = googleImp.toLocaleString();
+            // Cost does NOT increase
+            document.getElementById('google-result').innerHTML = `
+                <span class="text-blue-600 font-bold">コスト ¥0</span><br>
+                ${googleImp.toLocaleString()}回表示されました。<br>
+                クリックされていないのでお金はかかりません！
+            `;
+        }
+
+        function clickAd() {
+            if(googleImp === 0) {
+                alert('まずは「表示させる」ボタンを押してください');
+                return;
+            }
+            googleCost += 100; // 100 yen per click
+            document.getElementById('google-cost').innerText = googleCost.toLocaleString();
+            
+            // Visual Update
+            const barWidth = Math.min((googleCost / 5000) * 100, 100);
+            document.getElementById('google-bar').style.width = barWidth + '%';
+
+            document.getElementById('google-result').innerHTML = `
+                <span class="text-green-600 font-bold">興味ある人が来ました！</span><br>
+                1クリック発生。ここでお金がかかります。<br>
+                無駄なバラマキはありません。
+            `;
+        }
+
+        // --- 2. Types Detail Logic ---
+        const typeDetails = {
+            1: {
+                title: "1. 検索 (リスティング)",
+                tag: "今すぐ客",
+                desc: "「トイレ 水漏れ 修理」「プレゼント おすすめ」など、ユーザーが自分から検索した時に表示されます。まさに「悩みへの回答」です。",
+                skill: "今すぐ客の収穫",
+                metaphor: "困っている人が手を挙げた瞬間に、解決策を差し出す。",
+                color: "text-blue-600",
+                visual: `<div class="w-full h-full flex flex-col items-center justify-center p-4 bg-white border-2 border-blue-100 rounded-lg">
+                            <div class="w-full bg-gray-100 p-2 rounded mb-2 flex items-center shadow-inner">
+                                <i class="fa-solid fa-magnifying-glass text-gray-400 mr-2"></i>
+                                <span class="text-gray-800 font-medium">水漏れ 修理</span>
+                            </div>
+                            <div class="w-full bg-white border border-blue-200 p-3 rounded shadow-sm">
+                                <p class="text-xs font-bold text-black">広告 · 水漏れ修理のプロ | 最短30分で到着</p>
+                                <p class="text-xs text-blue-800 underline">example.com/修理</p>
+                                <p class="text-xs text-gray-500 mt-1">地域密着、安心価格で対応します...</p>
+                            </div>
+                        </div>`
+            },
+            2: {
+                title: "2. 画像 (ディスプレイ)",
+                tag: "認知拡大",
+                desc: "ニュースサイトやブログを見ている時に表示される画像広告です。まだ検索していない人にもアプローチできる「デジタルの看板」です。",
+                skill: "幅広い認知",
+                metaphor: "街中の看板と同じ。通りがかる人にお店を知ってもらう。",
+                color: "text-green-600",
+                visual: `<div class="w-full h-full flex items-center justify-center bg-gray-50 relative">
+                            <div class="absolute inset-0 grid grid-cols-3 gap-1 opacity-20 p-2">
+                                <div class="bg-gray-400 h-2"></div><div class="bg-gray-400 h-2 col-span-2"></div>
+                                <div class="bg-gray-400 h-20 col-span-3"></div>
+                                <div class="bg-gray-400 h-2"></div><div class="bg-gray-400 h-2"></div>
+                            </div>
+                            <div class="relative z-10 bg-white p-4 shadow-lg border-2 border-green-400 rounded-lg flex flex-col items-center">
+                                <i class="fa-regular fa-image text-4xl text-green-500 mb-2"></i>
+                                <span class="font-bold text-gray-800">新商品発売中！</span>
+                                <button class="mt-2 bg-green-500 text-white text-xs px-3 py-1 rounded">詳細を見る</button>
+                            </div>
+                        </div>`
+            },
+            3: {
+                title: "3. 動画 (YouTube)",
+                tag: "ブランディング",
+                desc: "YouTube動画の再生前や途中に流れます。テレビCMのように、映像と音で強力に印象に残すことができます。",
+                skill: "ファン作り",
+                metaphor: "テレビCMの進化版。興味がありそうな人にだけ放送できる。",
+                color: "text-red-600",
+                visual: `<div class="w-full h-full bg-black rounded-lg flex items-center justify-center relative">
+                            <i class="fa-brands fa-youtube text-6xl text-red-600"></i>
+                            <div class="absolute bottom-4 right-4 bg-white text-black text-xs px-2 py-1 rounded opacity-80">
+                                広告をスキップ 5秒
+                            </div>
+                         </div>`
+            },
+            4: {
+                title: "4. AI (P-MAX)",
+                tag: "全部入り",
+                desc: "今一番のトレンド。画像・動画・文章という「具材」を渡せば、AIシェフが検索・地図・YouTubeなど全場所に自動で配信してくれます。",
+                skill: "自動収穫",
+                metaphor: "「AIによる全部入りパック」。どこに出すかはAIにお任せ。",
+                color: "text-purple-600",
+                visual: `<div class="w-full h-full flex flex-col items-center justify-center">
+                            <div class="flex space-x-2 mb-4">
+                                <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center"><i class="fa-solid fa-font"></i></div>
+                                <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center"><i class="fa-regular fa-image"></i></div>
+                                <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center"><i class="fa-brands fa-youtube"></i></div>
+                            </div>
+                            <div class="text-2xl text-purple-600 mb-2 animate-bounce"><i class="fa-solid fa-arrow-down"></i> AI処理</div>
+                            <div class="flex space-x-1 text-xs text-gray-400">
+                                <span>検索</span>/<span>地図</span>/<span>動画</span>/<span>発見</span>
+                            </div>
+                        </div>`
+            }
+        };
+
+        function selectType(id) {
+            const container = document.getElementById('type-detail-container');
+            const data = typeDetails[id];
+            
+            // Populate Data
+            document.getElementById('detail-title').innerText = data.title;
+            document.getElementById('detail-tag').innerText = data.tag;
+            document.getElementById('detail-desc').innerText = data.desc;
+            document.getElementById('detail-skill').innerText = data.skill;
+            document.getElementById('detail-metaphor').innerText = data.metaphor;
+            document.getElementById('detail-visual').innerHTML = data.visual;
+
+            // Animation Reset
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // trigger reflow
+            container.classList.add('fade-in');
+            
+            container.classList.remove('hidden');
+        }
+
+        // --- 3. Strategy Chart Logic ---
+        let strategyChart;
+
+        function initChart() {
+            const ctx = document.getElementById('strategyChart').getContext('2d');
+            strategyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['1ヶ月', '2ヶ月', '3ヶ月', '4ヶ月', '5ヶ月', '6ヶ月'],
+                    datasets: [
+                        {
+                            label: '売上 (収穫)',
+                            data: [50, 50, 50, 50, 50, 50],
+                            borderColor: '#f59e0b', // Amber
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: '認知・将来客 (種まき)',
+                            data: [30, 35, 40, 45, 50, 55],
+                            borderColor: '#10b981', // Green
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                        }
+                    }
+                }
+            });
+            updateChart(); // Initial calculation
+        }
+
+        function updateChart() {
+            const sliderVal = document.getElementById('budgetSlider').value; // 0 (Green/Seed) to 100 (Amber/Harvest)
+            const harvestRatio = sliderVal / 100;
+            const seedRatio = 1 - harvestRatio;
+
+            const salesData = [];
+            const brandData = [];
+            let currentBrand = 30 + (seedRatio * 20); // Initial brand health
+            
+            for (let i = 0; i < 6; i++) {
+                // Harvest Logic: Depends on budget (harvestRatio) AND brand health (currentBrand)
+                // If you harvest a lot (high harvestRatio) but have low brand (low seeds), sales drop eventually.
+                let sales = (harvestRatio * 100) * (currentBrand / 100) * 1.5;
+                if (sales > 95) sales = 95;
+                
+                // Seed Logic: Increases brand health over time
+                let brandGrowth = seedRatio * 15; 
+                let brandDecay = harvestRatio * 5; // Harvesting consumes the field
+                currentBrand = currentBrand + brandGrowth - brandDecay;
+                if (currentBrand < 10) currentBrand = 10;
+                if (currentBrand > 100) currentBrand = 100;
+
+                salesData.push(sales);
+                brandData.push(currentBrand);
+            }
+
+            strategyChart.data.datasets[0].data = salesData;
+            strategyChart.data.datasets[1].data = brandData;
+            strategyChart.update();
+
+            // Text Feedback
+            const feedback = document.getElementById('chart-feedback');
+            const subFeedback = feedback.nextElementSibling;
+
+            if (sliderVal > 80) {
+                feedback.innerText = "注意: 畑が枯れてしまいます！";
+                feedback.className = "font-bold text-lg text-red-600";
+                subFeedback.innerText = "今は売れますが、将来の見込み客がいなくなります。";
+            } else if (sliderVal < 20) {
+                feedback.innerText = "注意: 売上が足りません！";
+                feedback.className = "font-bold text-lg text-blue-600";
+                subFeedback.innerText = "種まきばかりで、今の収益化ができていません。";
+            } else {
+                feedback.innerText = "素晴らしいバランスです！";
+                feedback.className = "font-bold text-lg text-green-600";
+                subFeedback.innerText = "収穫しながら、次のための種まきもできています。";
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', () => {
+            initChart();
+            selectType(1); // Default select Listing
+        });
+
+    </script>
+</body>
+</html>
